@@ -1,8 +1,9 @@
 # AMC 8 Roulette
 
-Spin for a random official AMC 8 or AJHSME problem, race the clock, and check your answer.
+Spin for a random official AMC 8 problem, race the clock, and check your answer.
 
-- 1,025 problems from 41 tests (1985-2020 and 2022-2026)
+- 675 problems from 27 tests (1999-2020 and 2022-2026). Earlier tests were the easier AJHSME and are left out
+- Starts on problems 16-25, the ones that separate high scores
 - Filter by topic, problem number and year, or replay the ones you missed
 - Tests from 2020 on are held back by default so they stay fresh for full timed practice
 - History is saved only in your browser

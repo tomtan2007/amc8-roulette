@@ -10,9 +10,16 @@ const problems = TESTS.flatMap(([y, ans, top, pages]) =>
   [...ans].map((a, i) => ({ id: `${y}-${i + 1}`, y, n: i + 1, a, t: top[i], page: pages[i] })));
 const byId = new Map(problems.map(p => [p.id, p]));
 
-const fresh = () => ({ log: {}, topics: Object.keys(TOPICS), bands: [0, 1, 2, 3], tests: '1985-2019', pool: 'new', cur: null });
+const fresh = () => ({ log: {}, topics: Object.keys(TOPICS), bands: [2, 3], tests: '1999-2019', pool: 'new', cur: null, v: 2 });
 let S = fresh();
 try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { /* unreadable history: start fresh */ }
+{ // Version 2 dropped the tests before 1999 and narrowed the starting filters. Keep the rest of the history.
+  let old = {};
+  try { old = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* handled above */ }
+  if (old.v !== 2) S = { ...S, bands: fresh().bands, tests: fresh().tests, v: 2 };
+  S.log = Object.fromEntries(Object.entries(S.log).filter(([id]) => byId.has(id)));
+  if (S.cur && !byId.has(S.cur.id)) S.cur = null;
+}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* storage off: keep going */ } };
 
 // S.cur = { id, start, end, tried: [letters], done }. S.log[id] = 1 right first try, 0 missed.
@@ -50,7 +57,7 @@ function render() {
   $('note').textContent = pool.length ? `${pool.length.toLocaleString('en-US')} in play`
     : S.pool === 'missed' ? 'No missed problems match. Choose Not tried yet or widen the topics.'
     : 'Nothing matches. Add a topic, a number range or more tests.';
-  if (S.tests === '1985-2019') $('note').textContent += pool.length ? '. Tests from 2020 on are held back for full timed practice' : '';
+  if (S.tests === '1999-2019') $('note').textContent += pool.length ? '. Tests from 2020 on are held back for full timed practice' : '';
   if (!spinning) {
     if (p) show(p); else {
       $('big').textContent = pool.length.toLocaleString('en-US');
@@ -60,7 +67,7 @@ function render() {
   if (p) {
     $('open').href = `${SITE}/images/past-contests/pdf/amc8-${p.y}-exam.pdf#page=${p.page}`;
     $('solution').href = `${SITE}/past-contests/amc8/${p.y}/problem/${p.n}`;
-    $('aops').href = `https://artofproblemsolving.com/wiki/index.php/${p.y}_${p.y < 1999 ? 'AJHSME' : 'AMC_8'}_Problems/Problem_${p.n}`;
+    $('aops').href = `https://artofproblemsolving.com/wiki/index.php/${p.y}_AMC_8_Problems/Problem_${p.n}`;
     for (const b of $('choices').querySelectorAll('button')) {
       const l = b.textContent, hit = c.tried.includes(l);
       b.className = 'btn' + (hit ? (l === p.a ? ' yes' : ' no') : '');
@@ -79,7 +86,7 @@ function render() {
 
 function show(p) {
   $('big').textContent = `${p.y} #${p.n}`;
-  $('sub').textContent = `${p.y < 1999 ? 'AJHSME' : 'AMC 8'}, problem ${p.n}`;
+  $('sub').textContent = `AMC 8, problem ${p.n}`;
 }
 
 function stats() {

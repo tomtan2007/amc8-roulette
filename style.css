@@ -63,9 +63,9 @@ select{display:block;width:100%;height:44px;margin-top:8px;padding:0 36px 0 12px
 .key{display:flex;flex-wrap:wrap;gap:4px 20px;margin:8px 0 20px;color:var(--soft);font-size:14px;line-height:20px}
 .key span{display:inline-flex;align-items:center;gap:8px}
 #grid{display:grid;grid-template-columns:36px repeat(25,minmax(0,1fr));gap:4px 5px;align-items:center;max-width:560px}
-#grid b{height:12px;font:400 12px/12px "Hanken Grotesk",system-ui,sans-serif;color:var(--soft);white-space:nowrap}
+#grid b{height:14px;font:400 12px/14px "Hanken Grotesk",system-ui,sans-serif;color:var(--soft);white-space:nowrap}
 #grid .n{text-align:center;margin-bottom:4px}
-#grid i,.k{display:block;height:10px;border-radius:5px;background:var(--off)}
+#grid i,.k{display:block;height:12px;border-radius:6px;background:var(--off)}
 .k{width:16px}
 #grid i.pool,.k.pool{background:var(--pool)}
 #grid i.right,.k.right{background:var(--ink)}
