@@ -50,7 +50,9 @@ function render() {
   for (const [id, el] of cells) {
     el.className = S.log[id] === 1 ? 'right' : S.log[id] === 0 ? 'miss' : '';
   }
-  $('work').hidden = $('sheet').hidden = $('clock').hidden = !p || spinning;
+  $('choices').hidden = $('sheet').hidden = $('clock').hidden = !p || spinning;
+  $('after').hidden = !p || !c.tried.length;
+  $('topic').textContent = p && c.done ? TOPICS[p.t] : '';
   document.body.classList.toggle('on', !!p && !spinning);
   $('sub').hidden = !!p;
   $('spin').textContent = !p ? 'Spin' : c.done ? 'Spin again' : 'Skip';
@@ -75,10 +77,7 @@ function render() {
       b.disabled = c.done || hit || c.wait;
     }
     const last = c.tried[c.tried.length - 1];
-    $('msg').textContent = !last ? ''
-      : c.done ? `${last} is right${c.tried.length > 1 ? `, on try ${c.tried.length}` : ''}. ${TOPICS[p.t]}${c.start ? `, ${clock(elapsed(c))}` : ''}`
-      : c.wait ? `Not ${last}. Rework it before you look at the solution` : 'Pick another answer';
-    $('after').hidden = !last;
+    $('msg').textContent = !last ? '' : c.done ? `${last} is right` : c.wait ? `Not ${last}` : '';
     $('retry').hidden = c.done || !c.wait;
   }
   tick();
@@ -89,7 +88,7 @@ function stats() {
   $('scores').replaceChildren(...Object.entries(TOPICS).map(([t, name]) => {
     const done = problems.filter(p => p.t === t && p.id in S.log), ok = done.filter(p => S.log[p.id]).length;
     const el = document.createElement('p'), big = document.createElement('strong');
-    big.textContent = done.length ? `${ok}/${done.length}` : '0';
+    big.textContent = done.length ? `${ok}/${done.length}` : '–';
     el.append(big, name);
     return el;
   }));
@@ -100,7 +99,7 @@ function stats() {
 
 function choose(p) {
   S.cur = { id: p.id, start: 0, end: 0, tried: [], done: false, wait: false };
-  save(); render(); load();
+  save(); render(); load(); scrollTo(0, 0);
 }
 
 const startClock = () => { const c = S.cur; if (c && !c.start) { c.start = Date.now(); save(); tick(); } };
@@ -135,7 +134,12 @@ function spin() {
   $('sub').textContent = 'Spinning';
   let i = 0;
   (function hop() {
-    if (i === 16) { spinning = false; return choose(pick); }
+    if (i === 16) {
+      spinning = false; choose(pick);
+      // Spin was disabled while spinning, which drops keyboard focus, so hand it to the answers.
+      if (document.activeElement === document.body) $('choices').querySelector('button').focus({ preventScroll: true });
+      return;
+    }
     const p = any();
     $('big').textContent = `${p.y} #${p.n}`;
     setTimeout(hop, 35 + 9 * Math.pow(i++ / 3, 2));

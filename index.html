@@ -7,7 +7,7 @@
 <meta name="description" content="Spin for a random official AMC 8 problem, race the clock, and check your answer.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <header>
@@ -17,7 +17,7 @@
 <main>
   <section id="tab-practice" aria-label="Practice">
     <div class="pick">
-      <p id="big" class="big"></p>
+      <p class="name"><span id="big" class="big"></span> <span id="topic" class="soft"></span></p>
       <p id="clock" class="clock"><span id="pace"></span> <span id="time" role="timer">0:00</span></p>
     </div>
     <p id="sub" class="soft"></p>
@@ -28,19 +28,18 @@
       <a id="open" class="link" target="amc8-problem" rel="noreferrer">Open the exam PDF</a>
     </div>
 
-    <div id="work" hidden>
+    <div class="dock">
       <fieldset id="choices"><legend>Your answer</legend></fieldset>
-      <p id="msg" role="status"></p>
-      <div class="row" id="after" hidden>
+      <button id="spin" class="btn main" type="button">Spin</button>
+      <div class="row" id="after">
         <button id="retry" class="btn" type="button">Try again</button>
         <a id="aops" class="link" target="amc8-solution" rel="noreferrer">AoPS solutions</a>
       </div>
+      <p id="msg" class="sr" role="status"></p>
     </div>
 
-    <button id="spin" class="btn main" type="button">Spin</button>
-
     <details id="filters">
-      <summary>Filters</summary>
+      <summary>Filters<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
       <fieldset id="topics"><legend>Topics</legend></fieldset>
       <fieldset id="bands"><legend>Problem numbers</legend></fieldset>
       <div class="selects">
@@ -74,6 +73,6 @@
 </main>
 <footer>Problems &copy; MAA, loaded from <a href="https://live.poshenloh.com/past-contests/amc8" rel="noreferrer">LIVE by Po-Shen Loh</a>. Unofficial study tool.</footer>
 <script src="data.js?v=3"></script>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

@@ -14,48 +14,55 @@
 }
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;scrollbar-gutter:stable}
-body{margin:0 auto;max-width:728px;padding:0 24px;background:var(--bg);color:var(--ink);font:400 16px/24px "Hanken Grotesk",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+body{display:flex;flex-direction:column;min-height:100dvh;margin:0 auto;max-width:728px;padding:0 24px;background:var(--bg);color:var(--ink);font:400 16px/24px "Hanken Grotesk",system-ui,sans-serif;font-variant-numeric:tabular-nums}
 ::selection{background:var(--pen);color:var(--on-pen)}
 [hidden]{display:none!important}
 h1,h2,p,fieldset{margin:0;padding:0;border:0}
 h1{font-size:16px;line-height:24px;font-weight:500}
 h2{font-size:20px;line-height:28px;font-weight:500}
+main{flex:1}
 .soft{color:var(--soft)}
+.sr,.quiet:not(:focus-visible){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
 
 header{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
 nav{display:flex;gap:24px}
 nav a{padding:10px 0;color:var(--soft);text-decoration:none}
 nav a[aria-current]{color:var(--ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:8px}
 
-.pick{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-top:96px}
+.pick{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-top:16vh}
+.name{display:flex;align-items:baseline;gap:12px}
 .big{font-size:96px;line-height:96px;font-weight:500;letter-spacing:-.04em;white-space:nowrap}
-.on .pick{margin-top:24px}
+/* The timer and the answers stay in view while a long problem scrolls between them */
+.on .pick{position:sticky;top:0;z-index:1;margin-top:8px;padding:12px 0;background:var(--bg)}
+.on .dock{position:sticky;bottom:0;z-index:1;margin:0;padding:16px 0;background:var(--bg)}
 .on .big{font-size:28px;line-height:36px;letter-spacing:0}
 .clock{font-size:20px;line-height:28px;color:var(--soft)}
 .late{color:var(--red)}
 #pace{margin-right:8px;font-size:16px}
 
 /* Exam figures are drawn for white paper, so the problem keeps a white sheet in the dark theme */
-#sheet{position:relative;margin:24px 0 32px}
+#sheet{position:relative;margin:12px 0 16px}
 #paper canvas{display:block;max-width:100%;height:auto}
-#wait{padding:96px 0;color:var(--soft);text-align:center}
-.quiet:not(:focus-visible){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+#wait{padding:148px 0;color:var(--soft);text-align:center}
+.dock{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 24px;margin-top:32px}
 #choices{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 #choices legend{position:absolute;clip-path:inset(50%)}
 #choices button{height:44px;border-radius:22px;padding:0}
 #choices .no{color:var(--red);border-color:var(--red);opacity:1}
 #choices .yes:disabled{background:var(--pen);border-color:var(--pen);color:var(--on-pen);opacity:1}
-#msg:not(:empty){margin-top:20px}
-.row{display:flex;flex-wrap:wrap;align-items:center;gap:0 24px;margin-top:12px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:0 24px;grid-column:1/-1}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:500 16px/24px "Hanken Grotesk",system-ui,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background-color .15s var(--ease),border-color .15s var(--ease),transform .15s var(--ease)}
 .btn:active{transform:scale(.98)}
 .btn:disabled{opacity:.45;cursor:default}
-#spin{min-width:144px;margin-top:32px}
+#spin{min-width:128px;justify-self:start}
 .main{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .link{padding:10px 0;border:0;background:none;color:var(--ink);font:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px;cursor:pointer}
 
-details{margin-top:32px}
-summary{width:max-content;padding:10px 0;color:var(--soft);cursor:pointer}
+details{margin-top:24px}
+summary{display:flex;align-items:center;gap:8px;width:max-content;padding:10px 0;color:var(--soft);list-style:none;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+summary svg{width:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s var(--ease)}
+[open] summary svg{transform:rotate(180deg)}
 details fieldset,.selects{margin-top:20px}
 legend,label{padding:0;color:var(--soft);font-size:14px;line-height:20px}
 legend{margin-bottom:8px}
@@ -80,7 +87,7 @@ select{display:block;width:100%;height:44px;margin-top:8px;padding:0 36px 0 12px
 #grid i.miss,.k.miss{background:var(--red)}
 #reset{margin-left:12px}
 
-footer{padding:80px 0 32px;color:var(--soft);font-size:14px;line-height:20px}
+footer{padding:64px 0 24px;color:var(--soft);font-size:14px;line-height:20px}
 footer a{color:inherit;text-underline-offset:3px}
 :focus-visible{outline:2px solid var(--pen);outline-offset:3px}
 @media(hover:hover){
