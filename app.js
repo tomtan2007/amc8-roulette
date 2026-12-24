@@ -69,7 +69,6 @@ function render() {
   }
   if (p) {
     $('open').href = `${SITE}/images/past-contests/pdf/amc8-${p.y}-exam.pdf#page=${p.page}`;
-    $('solution').href = `${SITE}/past-contests/amc8/${p.y}/problem/${p.n}`;
     $('aops').href = `https://artofproblemsolving.com/wiki/index.php/${p.y}_AMC_8_Problems/Problem_${p.n}`;
     for (const b of $('choices').querySelectorAll('button')) {
       const l = b.textContent, hit = c.tried.includes(l);
@@ -189,7 +188,7 @@ if (matchMedia('(hover: hover)').matches) grid.onclick = e => { const id = e.tar
 
 $('spin').onclick = spin;
 $('open').onclick = startClock;
-$('solution').onclick = $('aops').onclick = () => { const c = S.cur; if (!c.end) { c.end = Date.now(); save(); tick(); } };
+$('aops').onclick = () => { const c = S.cur; if (!c.end) { c.end = Date.now(); save(); tick(); } };
 $('retry').onclick = () => { S.cur.wait = false; save(); render(); $('choices').querySelector('button:not(:disabled)').focus(); };
 $('reset').onclick = () => { if (confirm('Clear your whole practice history? This cannot be undone.')) { S.log = {}; S.cur = null; save(); render(); } };
 function tab() {
