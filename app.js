@@ -330,6 +330,7 @@ function plan() {
   const day = PLAN[(shown || session()) - 1], next = PLAN.find(d => d.n > day.n && !finished(d)) || PLAN.find(d => !finished(d));
   $('dayname').textContent = day.title;
   $('daypos').textContent = `Session ${day.n} of ${PLAN.length}${length(day) && !finished(day) ? `, about ${length(day)}` : ''}`;
+  [$('why').textContent, $('how').textContent] = NOTES[day.title];
   let first = true;
   $('steps').replaceChildren(...day.steps.map(s => {
     const li = make('li'), text = make('div'), done = S.done[s.key], n = s.type === 'check' ? 1 : queue(s).length;

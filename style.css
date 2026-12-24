@@ -79,6 +79,9 @@ ol,ul{margin:0;padding:0;list-style:none}
 #dayname{font-size:44px;line-height:48px;letter-spacing:-.02em}
 #dayname:focus{outline:0}
 #daypos{margin-top:8px}
+#notes{display:grid;grid-template-columns:72px 1fr;gap:8px 16px;margin:28px 0 0}
+#notes dt{color:var(--soft)}
+#notes dd{margin:0;text-wrap:pretty}
 #steps{margin:32px 0 24px}
 #steps li{display:flex;justify-content:space-between;align-items:center;gap:24px;min-height:84px;padding:16px 0;border-top:1px solid var(--line)}
 #steps li:last-child{border-bottom:1px solid var(--line)}
