@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AMC 8 Roulette</title>
+<meta name="description" content="Spin for a random official AMC 8 problem, race the clock, and check your answer.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <section class="play" aria-label="Practice">
+    <h1>AMC 8 Roulette</h1>
+
+    <div class="pick">
+      <p id="big" class="big"></p>
+      <p id="sub" class="sub"></p>
+    </div>
+
+    <div id="work" hidden>
+      <div class="row">
+        <a id="open" class="btn" target="amc8-problem" rel="noreferrer">Open problem
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+        <p class="clock"><span id="time" role="timer">0:00</span> <span id="pace"></span></p>
+      </div>
+      <fieldset id="choices"><legend>Your answer</legend></fieldset>
+      <p id="msg" class="msg" role="status"></p>
+      <div class="row" id="after" hidden>
+        <button id="retry" class="btn" type="button">Try again</button>
+        <a id="solution" class="link" target="amc8-solution" rel="noreferrer">Hints and solution</a>
+      </div>
+    </div>
+
+    <button id="spin" class="btn main" type="button">Spin</button>
+
+    <div class="filters">
+      <fieldset id="topics"><legend>Topics</legend></fieldset>
+      <fieldset id="bands"><legend>Problem numbers</legend></fieldset>
+      <div class="selects">
+        <label for="tests">Tests
+          <select id="tests">
+            <option value="1985-2019">1985–2019</option>
+            <option value="2010-2019">2010–2019</option>
+            <option value="1999-2009">1999–2009</option>
+            <option value="1985-1998">1985–1998</option>
+            <option value="2020-2026">2020–2026</option>
+            <option value="1985-2026">Every test</option>
+          </select></label>
+        <label for="pool">Include
+          <select id="pool">
+            <option value="new">Not tried yet</option>
+            <option value="missed">Missed</option>
+            <option value="all">Everything</option>
+          </select></label>
+      </div>
+      <p id="note" class="note"></p>
+    </div>
+  </section>
+
+  <section class="map" aria-labelledby="maph">
+    <h2 id="maph">Every problem, 1985 to 2026</h2>
+    <p class="key"><span><i class="k pool"></i>In play</span><span><i class="k right"></i>Right first try</span><span><i class="k miss"></i>Missed</span><span><i class="k now"></i>Current</span></p>
+    <div id="grid" role="img"></div>
+  </section>
+
+  <section class="score" aria-labelledby="scoreh">
+    <h2 id="scoreh">Right on the first try</h2>
+    <div id="stats"></div>
+    <p class="note">Your history is saved only in this browser.</p>
+    <button id="reset" class="link" type="button">Clear history</button>
+  </section>
+</main>
+<footer>
+  <p>Problems belong to the Mathematical Association of America and open on <a href="https://live.poshenloh.com/past-contests/amc8" rel="noreferrer">LIVE by Po-Shen Loh</a>, which hosts them with permission. This is an unofficial study tool. Tests before 1999 were called the AJHSME, and there is no 2021 test here. Topic labels are approximate.</p>
+</footer>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

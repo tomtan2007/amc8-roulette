@@ -1,0 +1,93 @@
+@font-face{font-family:"Hanken Grotesk";src:url(assets/fonts/hanken-grotesk-latin.woff2) format("woff2");font-weight:400 500;font-display:swap}
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#fff,#141415);
+  --raised:light-dark(#f4f4f5,#232325);
+  --ink:light-dark(#171717,#ededed);
+  --soft:light-dark(#525252,#a8a8ad);
+  --line:light-dark(#17171726,#ededed2e);
+  --off:light-dark(#ececee,#232325);
+  --pool:light-dark(#b9b9bf,#55555b);
+  --pen:light-dark(#1746d1,#86a5ff);
+  --on-pen:light-dark(#fff,#10131c);
+  --red:light-dark(#c92a1c,#ff7d6e);
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;accent-color:var(--pen)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/24px "Hanken Grotesk",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+::selection{background:var(--pen);color:var(--on-pen)}
+[hidden]{display:none!important}
+h1,h2,p,fieldset{margin:0;padding:0;border:0}
+h1,h2{font-size:20px;line-height:28px;font-weight:500}
+main{display:grid;grid-template-columns:minmax(0,440px) minmax(0,560px);justify-content:space-between;gap:64px 80px;max-width:1240px;margin:auto;padding:40px 32px 64px}
+.score{grid-column:1/-1}
+
+.pick{margin:48px 0 24px}
+.big{font-size:96px;line-height:96px;font-weight:500;letter-spacing:-.04em;white-space:nowrap}
+.sub{margin-top:8px;color:var(--soft)}
+.row{display:flex;align-items:center;gap:20px;min-height:44px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:500 16px/24px "Hanken Grotesk",system-ui,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background-color .15s var(--ease),border-color .15s var(--ease),transform .15s var(--ease)}
+.btn svg{width:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.btn:active{transform:scale(.98)}
+.main{width:100%;min-height:52px;margin-top:24px;background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.45;cursor:default}
+.clock{color:var(--soft)}
+#time{color:var(--ink);font-weight:500}
+.late #time,.late #pace{color:var(--red)}
+legend{padding:0;margin-bottom:8px;color:var(--soft);font-size:14px;line-height:20px}
+#choices{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:20px}
+#choices legend{grid-column:1/-1}
+#choices button{height:44px;border-radius:22px;padding:0}
+#choices .no{color:var(--red);border-color:var(--red);opacity:1}
+#choices .yes:disabled{background:var(--pen);border-color:var(--pen);color:var(--on-pen);opacity:1}
+.msg{min-height:24px;margin-top:12px}
+#after{margin-top:12px}
+.link{padding:10px 0;border:0;background:none;color:var(--ink);font:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px;cursor:pointer}
+
+.filters{display:grid;gap:24px;margin-top:40px}
+.chip{min-height:44px;margin:0 8px 8px 0;padding:0 16px;border:1px solid var(--line);border-radius:22px;background:none;color:var(--soft);font:400 15px/20px "Hanken Grotesk",system-ui,sans-serif;cursor:pointer;transition:background-color .15s var(--ease),border-color .15s var(--ease)}
+.chip[aria-pressed=true]{color:var(--ink);background:var(--raised);border-color:var(--ink)}
+#topics,#bands{margin-bottom:-8px}
+.selects{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label{color:var(--soft);font-size:14px;line-height:20px}
+select{display:block;width:100%;height:44px;margin-top:8px;padding:0 36px 0 12px;border:1px solid var(--line);border-radius:10px;appearance:none;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23808086' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 12px center/18px no-repeat;color:var(--ink);font:400 16px/24px "Hanken Grotesk",system-ui,sans-serif}
+.note{color:var(--soft);font-size:14px;line-height:20px}
+
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;margin:8px 0 20px;color:var(--soft);font-size:14px;line-height:20px}
+.key span{display:inline-flex;align-items:center;gap:8px}
+#grid{display:grid;grid-template-columns:36px repeat(25,minmax(0,1fr));gap:4px 5px;align-items:center;max-width:560px}
+#grid b{height:12px;font:400 12px/12px "Hanken Grotesk",system-ui,sans-serif;color:var(--soft);white-space:nowrap}
+#grid .n{text-align:center;margin-bottom:4px}
+#grid i,.k{display:block;height:10px;border-radius:5px;background:var(--off)}
+.k{width:16px}
+#grid i.pool,.k.pool{background:var(--pool)}
+#grid i.right,.k.right{background:var(--ink)}
+#grid i.miss,.k.miss{background:var(--red)}
+#grid i.now,.k.now{background:var(--pen);outline:2px solid var(--pen);outline-offset:1px}
+
+#stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px;margin:20px 0 12px}
+#stats p{border-top:1px solid var(--line);padding-top:12px;color:var(--soft);font-size:14px;line-height:20px}
+#stats strong{display:block;color:var(--ink);font-size:28px;line-height:36px;font-weight:500}
+footer{max-width:1240px;margin:auto;padding:0 32px 48px;color:var(--soft);font-size:14px;line-height:20px}
+footer p{max-width:72ch}
+footer a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--pen);outline-offset:3px}
+@media(hover:hover){
+  .btn:hover,.chip:hover{background:var(--raised)}
+  .main:hover:not(:disabled){background:var(--soft);border-color:var(--soft)}
+  .link:hover{text-decoration-color:currentColor}
+  #grid i{cursor:pointer}
+  #grid i:hover{outline:2px solid var(--soft);outline-offset:1px}
+}
+@media(max-width:900px){
+  main{grid-template-columns:minmax(0,560px);justify-content:center;gap:56px;padding:24px 20px 48px}
+  .pick{margin:32px 0 20px}
+  footer{padding:0 20px 40px;max-width:600px}
+  #stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:480px){
+  .big{font-size:72px;line-height:76px}
+  #grid{gap:4px 3px;grid-template-columns:32px repeat(25,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
