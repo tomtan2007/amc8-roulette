@@ -77,17 +77,18 @@ ol,ul{margin:0;padding:0;list-style:none}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .bad{color:var(--red)}
 #dayname{font-size:44px;line-height:48px;letter-spacing:-.02em}
+#dayname:focus{outline:0}
 #daypos{margin-top:8px}
 #steps{margin:32px 0 24px}
 #steps li{display:flex;justify-content:space-between;align-items:center;gap:24px;min-height:84px;padding:16px 0;border-top:1px solid var(--line)}
 #steps li:last-child{border-bottom:1px solid var(--line)}
 #steps strong{font-weight:500}
 #steps .btn{min-width:104px;flex:none}
+#steps .link{flex:none}
 #steps .done strong{color:var(--soft)}
-#tab-plan h2:not(#dayname){margin:56px 0 12px}
-#days button{display:grid;grid-template-columns:32px 1fr auto;gap:16px;width:100%;padding:10px 0;border:0;background:none;color:var(--ink);font:inherit;text-align:start;cursor:pointer}
-#days [aria-current]{font-weight:500}
-#days [aria-current] .soft{color:var(--ink)}
+#days h2{margin:56px 0 8px}
+#days button{display:grid;grid-template-columns:20px 20px 1fr auto;align-items:center;gap:12px;width:calc(100% + 24px);min-height:44px;margin:0 -12px;padding:0 12px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;text-align:start;cursor:pointer;transition:background-color .15s var(--ease)}
+#days [aria-current]{background:var(--raised)}
 
 .bar{display:flex;justify-content:space-between;align-items:center}
 #runbar .link{margin-left:20px}

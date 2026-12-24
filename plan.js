@@ -1,4 +1,7 @@
 'use strict';
+// Groups of sessions on the Plan tab: [name, first session, last session].
+const PHASES = [['Build speed', 1, 11], ['Test and fix', 12, 22], ['Finish', 23, 25]];
+
 // The study plan. Each session is [title, steps], done in order at any pace. app.js runs the steps.
 const PLAN = (() => {
   const range = (y, a, b) => Array.from({ length: b - a + 1 }, (_, i) => `${y}-${a + i}`);
@@ -15,6 +18,8 @@ const PLAN = (() => {
   const redo = { type: 'redo', name: 'Redo earlier misses', text: 'Problems you missed in an earlier session', limit: 240 };
   const weak = { type: 'weak', name: 'Weakest topic', text: '4 new problems from your lowest-scoring topic', limit: 240 };
   const check = (name, text) => ({ type: 'check', name, text });
+  // Tells apart the sessions that share a title.
+  const detail = (title, steps) => { const s = steps.find(s => s.type === 'timed'); return s && /finish|test|rehearsal/i.test(title) ? s.ids[0].slice(0, 4) : ''; };
   return [
     ['Hardest four', [
       check('Check your registration', 'Confirm your AMC 8 date, time and place'),
@@ -44,5 +49,5 @@ const PLAN = (() => {
     ['Weakest topic', [weak, redo]],
     ['Last tune-up', [fast(2017)]],
     ['Day before the test', [check('Pack and sleep', 'Pencils, eraser, scratch paper if allowed. No math')]],
-  ].map(([title, steps], n) => ({ n: n + 1, title, steps: steps.map((s, i) => ({ ...s, session: n + 1, key: `${n + 1}/${i}` })) }));
+  ].map(([title, steps], n) => ({ n: n + 1, title, detail: detail(title, steps), steps: steps.map((s, i) => ({ ...s, session: n + 1, key: `${n + 1}/${i}` })) }));
 })();

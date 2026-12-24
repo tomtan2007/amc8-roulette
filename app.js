@@ -316,10 +316,20 @@ function answer(l) {
 
 /* Plan */
 
+// A rough length for a session. Review steps depend on what was missed, so they count as a typical amount.
+const MINUTES = { slow: 5, redo: 15, weak: 12, check: 0 };
+function length(d) {
+  const m = d.steps.reduce((t, s) => t + (s.min || (s.ids ? s.ids.length * (s.limit ? 3 : 5) : MINUTES[s.type])), 0);
+  return m ? `${Math.round(m / 5) * 5} min` : '';
+}
+
+// Drawing the tab replaces its buttons, so keyboard focus moves to the session title.
+function show(n) { shown = n; render(); scrollTo(0, 0); $('dayname').focus({ preventScroll: true }); }
+
 function plan() {
   const day = PLAN[(shown || session()) - 1], next = PLAN.find(d => d.n > day.n && !finished(d)) || PLAN.find(d => !finished(d));
   $('dayname').textContent = day.title;
-  $('daypos').textContent = `Session ${day.n} of ${PLAN.length}`;
+  $('daypos').textContent = `Session ${day.n} of ${PLAN.length}${length(day) && !finished(day) ? `, about ${length(day)}` : ''}`;
   let first = true;
   $('steps').replaceChildren(...day.steps.map(s => {
     const li = make('li'), text = make('div'), done = S.done[s.key], n = s.type === 'check' ? 1 : queue(s).length;
@@ -332,11 +342,11 @@ function plan() {
       li.append(make('span', 'soft num', done.total ? `${done.right} of ${done.total}` : 'Done'));
     } else if (!waits) {
       const lead = first; first = false;
-      const b = make('button', lead ? 'btn main' : 'btn', active ? 'Resume' : s.type === 'check' || !n ? 'Done' : 'Start');
+      const b = make('button', lead ? 'btn main' : 'link', active ? 'Resume' : s.type === 'check' || !n ? 'Mark done' : 'Start');
       b.type = 'button'; b.setAttribute('aria-label', `${b.textContent}: ${s.name}`);
       b.onclick = () => {
         if (active) location.hash = 'practice';
-        else if (s.type === 'check' || !n) { S.done[s.key] = { right: 0, total: 0 }; shown = day.n; save(); render(); }
+        else if (s.type === 'check' || !n) { S.done[s.key] = { right: 0, total: 0 }; save(); show(day.n); }
         else if (!S.run || S.run.over || confirm(`Leave ${S.run.name}? Its answers will be lost.`)) begin(s);
       };
       li.append(b);
@@ -345,16 +355,23 @@ function plan() {
   }));
   $('daydone').hidden = !finished(day);
   $('nextday').hidden = !next;
-  $('donetext').textContent = next ? `Session done. Next is ${next.title}` : 'Plan complete. Good luck on the test';
-  $('nextday').onclick = () => { shown = next.n; render(); scrollTo(0, 0); };
-  $('days').replaceChildren(...PLAN.map(d => {
-    const li = make('li'), b = make('button'), k = d.steps.filter(s => S.done[s.key]).length;
-    b.type = 'button';
-    if (d === day) b.setAttribute('aria-current', 'true');
-    b.append(make('span', 'soft num', d.n), make('span', '', d.title),
-      make('span', 'soft num', finished(d) ? 'Done' : k ? `${k} of ${d.steps.length}` : ''));
-    b.onclick = () => { shown = d.n; render(); scrollTo(0, 0); };
-    li.append(b); return li;
+  $('donetext').textContent = next ? `Next is ${next.title}` : 'Plan complete. Good luck on the test';
+  $('nextday').onclick = () => show(next.n);
+  $('days').replaceChildren(...PHASES.flatMap(([name, from, to]) => {
+    const ul = make('ul');
+    ul.append(...PLAN.slice(from - 1, to).map(d => {
+      const li = make('li'), b = make('button'), k = d.steps.filter(s => S.done[s.key]).length, all = finished(d);
+      b.type = 'button';
+      if (d === day) b.setAttribute('aria-current', 'true');
+      const name = make('span', '', d.title);
+      if (d.detail) name.append(make('span', 'soft', ` ${d.detail}`));
+      b.append(make('i', all ? 'k right' : 'k'), make('span', 'soft num', d.n), name,
+        make('span', 'soft num', all ? '' : k ? `${k} of ${d.steps.length} done` : length(d)));
+      if (all) b.append(make('span', 'sr', 'Done'));
+      b.onclick = () => show(d.n);
+      li.append(b); return li;
+    }));
+    return [make('h2', '', name), ul];
   }));
 }
 
