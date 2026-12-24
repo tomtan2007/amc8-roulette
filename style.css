@@ -10,8 +10,9 @@
   --pen:light-dark(#1746d1,#86a5ff);
   --on-pen:light-dark(#fff,#10131c);
   --red:light-dark(#c92a1c,#ff7d6e);
-  --right:light-dark(#8fb2f2,#7f9fe0);
-  --miss:light-dark(#f4978c,#e08478);
+  --right:light-dark(#93d3a4,#86cf9a);
+  --ok:light-dark(#2b7a45,#86cf9a);
+  --miss:light-dark(#e8796c,#d96a5e);
   --ease:cubic-bezier(.22,1,.36,1);
 }
 [data-tint=a]{--tint:light-dark(#dfeafc,#27344c)}
@@ -57,7 +58,8 @@ nav a[aria-current]{color:var(--ink);text-decoration:underline;text-decoration-t
 #choices legend{position:absolute;clip-path:inset(50%)}
 #choices button{height:44px;border-radius:22px;padding:0}
 #choices .no{color:var(--red);border-color:var(--red);opacity:1}
-#choices .yes{background:var(--pen);border-color:var(--pen);color:var(--on-pen);opacity:1}
+#choices .picked{background:var(--pen);border-color:var(--pen);color:var(--on-pen)}
+#choices .yes{background:var(--ok);border-color:var(--ok);color:var(--on-pen);opacity:1}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:0 24px;grid-column:1/-1}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:500 16px/24px "Hanken Grotesk",system-ui,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background-color .15s var(--ease),border-color .15s var(--ease),transform .15s var(--ease)}
 .btn:active{transform:scale(.98)}
@@ -115,7 +117,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 .marks .miss{background:var(--miss)}
 #marks{margin-top:24px}
 #marks+#scoresub{margin-top:20px}
-#choices .yes{animation:pop .24s var(--ease)}
+#choices .yes,#choices .picked{animation:pop .24s var(--ease)}
 #choices .no{animation:nudge .24s var(--ease)}
 @keyframes pop{from{transform:scale(.94)}}
 @keyframes nudge{30%{transform:translateX(-4px)}65%{transform:translateX(3px)}}

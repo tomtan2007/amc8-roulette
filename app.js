@@ -18,7 +18,7 @@ const byId = new Map(problems.map(p => [p.id, p]));
 const title = p => `${p.y} #${p.n}`;
 const aops = p => `https://artofproblemsolving.com/wiki/index.php/${p.y}_AMC_8_Problems/Problem_${p.n}`;
 
-// log[id] = 1 right on the first try, 0 missed. missed[id] = the plan session it was missed in. done[step key] = its result.
+// log[id] = 1 right on the first try or in a rematch, 0 missed. missed[id] = the plan session it was missed in. done[step key] = its result.
 // earned[id] = 1 once solved, and it stays. combo = right first tries in a row.
 // cur = the problem on screen. run = the guided set in progress, if any.
 const fresh = () => ({ log: {}, missed: {}, done: {}, earned: null, combo: 0, best: 0, topics: Object.keys(TOPICS), bands: [2, 3], tests: '1999-2019', pool: 'new', cur: null, run: null, v: 2 });
@@ -141,11 +141,14 @@ function finish(timeUp = false) {
 function nextLearn() {
   const r = S.run;
   if (S.cur.done && S.cur.tried.length === 1) r.right++;
+  else if (!S.cur.tried.length && !r.faster) record(S.cur.id, false); // a skipped problem comes back in a rematch
   if (r.i < r.ids.length - 1) return go(r.i + 1);
   if (r.key) S.done[r.key] = { right: r.right, total: r.ids.length };
   leave();
 }
 
+// Only an unfinished timed set has answers to lose.
+const mayLeave = () => !timed() || S.run.over || confirm(`Leave ${S.run.name}? Its answers will be lost.`);
 function leave() { shown = S.run.session; S.run = null; S.cur = null; save(); render(); location.hash = 'plan'; }
 
 /* Practice */
@@ -217,7 +220,7 @@ function render() {
     for (const b of $('choices').querySelectorAll('button')) {
       const l = b.textContent, hit = c.tried.includes(l);
       if (test) {
-        b.className = 'btn' + (r.ans[p.id] === l ? ' yes' : ''); b.disabled = false;
+        b.className = 'btn' + (r.ans[p.id] === l ? ' picked' : ''); b.disabled = false;
         b.setAttribute('aria-pressed', r.ans[p.id] === l);
       } else {
         b.className = 'btn' + (hit ? (l === p.a ? ' yes' : ' no') : ''); b.disabled = c.done || hit || c.wait;
@@ -291,7 +294,7 @@ function stats() {
   }));
   const n = Object.keys(S.log).length;
   $('reset').hidden = !n && !Object.keys(S.done).length;
-  $('grid').setAttribute('aria-label', `Map of all ${problems.length} problems. ${n} tried, ${Object.values(S.log).filter(Boolean).length} right on the first try.`);
+  $('grid').setAttribute('aria-label', `Map of all ${problems.length} problems. ${n} tried, ${Object.values(S.log).filter(Boolean).length} right.`);
 }
 
 function choose(p) {
@@ -401,7 +404,7 @@ function plan() {
       b.onclick = () => {
         if (active) location.hash = 'practice';
         else if (s.type === 'check' || !n) { S.done[s.key] = { right: 0, total: 0 }; save(); show(day.n); }
-        else if (!S.run || S.run.over || confirm(`Leave ${S.run.name}? Its answers will be lost.`)) begin(s);
+        else if (mayLeave()) begin(s);
       };
       li.append(b);
     }
@@ -468,13 +471,13 @@ for (const [y] of TESTS) {
 if (matchMedia('(hover: hover)').matches) grid.onclick = e => {
   const id = e.target.dataset.id;
   if (!id || spinning) return;
-  if (S.run && !S.run.over && !confirm(`Leave ${S.run.name}? Its answers will be lost.`)) return;
+  if (!mayLeave()) return;
   S.run = null; choose(byId.get(id)); location.hash = 'practice';
 };
 
 $('spin').onclick = () => !S.run ? spin() : timed() ? nextTimed() : nextLearn();
 $('finish').onclick = () => finish();
-$('exit').onclick = () => { if (!timed() || confirm(`Leave ${S.run.name}? Its answers will be lost.`)) leave(); };
+$('exit').onclick = () => { if (mayLeave()) leave(); };
 $('back').onclick = leave;
 $('open').onclick = startClock;
 $('aops').onclick = () => { const c = S.cur; if (!c.end) { c.end = Date.now(); save(); tick(); } };
