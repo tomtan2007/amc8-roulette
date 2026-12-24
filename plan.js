@@ -23,17 +23,17 @@ const NOTES = {
 // The study plan. Each session is [title, steps], done in order at any pace. app.js runs the steps.
 const PLAN = (() => {
   const range = (y, a, b) => Array.from({ length: b - a + 1 }, (_, i) => `${y}-${a + i}`);
-  const fast = y => ({ type: 'timed', name: 'Fast start', ids: range(y, 1, 14), min: 14,
+  const fast = y => ({ type: 'timed', name: 'Fast start', ids: range(y, 1, 14), min: 14, goal: 13,
     text: '14 problems in 14 minutes, aim for 13. No plan in 45 seconds? Skip it', pace: [[13, ''], [14, 'Fill every blank']] });
-  const hard = y => ({ type: 'timed', name: 'Hard finish', ids: range(y, 15, 25), min: 23,
+  const hard = y => ({ type: 'timed', name: 'Hard finish', ids: range(y, 15, 25), min: 23, goal: 7,
     text: '#15–20 in 14 minutes, then your best 3 of #21–25 in 9. Aim for 7 right',
     pace: [[14, 'Now #15–20'], [21, 'Now your best 3 of #21–25'], [23, 'Fill every blank']] });
-  const test = y => ({ type: 'timed', name: `${y} AMC 8`, ids: range(y, 1, 25), min: 40,
-    text: 'Full test in 40 minutes. Leave no blanks',
+  const test = y => ({ type: 'timed', name: `${y} AMC 8`, ids: range(y, 1, 25), min: 40, goal: 20,
+    text: 'Full test in 40 minutes, aim for 20. Leave no blanks',
     pace: [[14, 'Now #1–14'], [28, 'Now #15–20'], [37, 'Now your best 3 of #21–25'], [40, 'Fill every blank']] });
   const learn = (name, ids, text = 'Up to 4 minutes each', limit = 240) => ({ type: 'learn', name, ids: ids.split(' '), text, limit });
   const slow = { type: 'slow', name: 'Find a faster way', text: 'Redo your two slowest right answers. Try the choices, symmetry or a sketch', limit: 0 };
-  const redo = { type: 'redo', name: 'Redo earlier misses', text: 'Problems you missed before. Start from a blank page', limit: 240 };
+  const redo = { type: 'redo', name: 'Rematch', text: 'Problems that beat you before. Start from a blank page', limit: 240 };
   const weak = { type: 'weak', name: 'Weakest topic', text: '4 new problems from your lowest-scoring topic', limit: 240 };
   const check = (name, text) => ({ type: 'check', name, text });
   // Tells apart the sessions that share a title.

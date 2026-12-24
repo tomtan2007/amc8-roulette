@@ -4,6 +4,8 @@ const TOPICS = { a: 'Arithmetic and algebra', g: 'Geometry', c: 'Counting and pr
 const BANDS = [[1, 10], [11, 15], [16, 20], [21, 25]];
 const LIMIT = 120; // seconds on one problem before it is time to move on
 const KEY = 'amc8-roulette';
+const POINTS = [1, 2, 3, 5]; // points for solving a problem from each band
+const STEP = 25; // points per level, one mark on the meter each
 
 const $ = id => document.getElementById(id);
 const make = (tag, cls = '', text = '') => { const el = document.createElement(tag); el.className = cls; el.textContent = text; return el; };
@@ -14,8 +16,9 @@ const title = p => `${p.y} #${p.n}`;
 const aops = p => `https://artofproblemsolving.com/wiki/index.php/${p.y}_AMC_8_Problems/Problem_${p.n}`;
 
 // log[id] = 1 right on the first try, 0 missed. missed[id] = the plan session it was missed in. done[step key] = its result.
+// earned[id] = 1 once solved, and it stays. combo = right first tries in a row.
 // cur = the problem on screen. run = the guided set in progress, if any.
-const fresh = () => ({ log: {}, missed: {}, done: {}, topics: Object.keys(TOPICS), bands: [2, 3], tests: '1999-2019', pool: 'new', cur: null, run: null, v: 2 });
+const fresh = () => ({ log: {}, missed: {}, done: {}, earned: null, combo: 0, best: 0, topics: Object.keys(TOPICS), bands: [2, 3], tests: '1999-2019', pool: 'new', cur: null, run: null, v: 2 });
 let S = fresh();
 try {
   const old = JSON.parse(localStorage.getItem(KEY)) || {};
@@ -25,9 +28,10 @@ try {
   if (S.cur && !byId.has(S.cur.id)) S.cur = null;
   if (S.run?.at) S.run.at = Date.now(); // a timed set pauses while the page is closed
 } catch { S = fresh(); }
+S.earned ??= Object.fromEntries(Object.keys(S.log).filter(id => S.log[id]).map(id => [id, 1])); // history from before points
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* storage off: keep going */ } };
 
-let spinning = false, shown = 0; // shown = the session picked from the list, or 0 for the next unfinished one
+let spinning = false, reveal = false, shown = 0; // reveal = play the result once. shown = the session picked from the list, or 0 for the next unfinished one
 const cells = new Map();
 const finished = d => d.steps.every(s => S.done[s.key]);
 const upNext = () => PLAN.find(d => !finished(d)) || PLAN[PLAN.length - 1];
@@ -44,10 +48,29 @@ function inFilter(p) {
 const eligible = () => problems.filter(p => inFilter(p) &&
   (S.pool === 'all' || (S.pool === 'missed' ? S.log[p.id] === 0 : !(p.id in S.log))));
 
+const worth = id => POINTS[BANDS.findIndex(([, to]) => byId.get(id).n <= to)];
+const points = () => Object.keys(S.earned).reduce((t, id) => t + (byId.has(id) ? worth(id) : 0), 0);
+const level = (pts = points()) => Math.floor(pts / STEP) + 1;
+const plural = n => `+${n} ${n === 1 ? 'point' : 'points'}`;
+
+// The level and its 25 marks, one per point.
+function meter(box) {
+  const pts = points() % STEP, head = make('p'), marks = make('div', 'marks');
+  head.append(make('strong', '', `Level ${level()}`), make('span', 'soft num', `${plural(STEP - pts).slice(1)} to level ${level() + 1}`));
+  marks.setAttribute('aria-hidden', 'true');
+  marks.append(...Array.from({ length: STEP }, (_, i) => make('i', i < pts ? 'right' : '')));
+  box.replaceChildren(head, marks);
+}
+
+// The best earlier result on a set of this size: 14 is a fast start, 11 a hard finish, 25 a full test.
+const bestOf = (total, not) => Math.max(-1, ...Object.entries(S.done).filter(([k, d]) => k !== not && d.total === total).map(([, d]) => d.right));
+
 function record(id, ok) {
+  S.combo = ok ? S.combo + 1 : 0;
+  S.best = Math.max(S.best, S.combo);
   if (!ok) { S.log[id] = 0; S.missed[id] = session(); }
   // Solving a miss again in the same session does not clear it: it should come back in a later one.
-  else if (S.missed[id] !== session()) { S.log[id] = 1; delete S.missed[id]; }
+  else if (S.missed[id] !== session()) { S.log[id] = 1; S.earned[id] = 1; delete S.missed[id]; }
 }
 
 /* Guided sets */
@@ -76,7 +99,7 @@ function begin(step) {
   const ids = queue(step);
   if (!ids.length) return;
   S.run = { key: step.key, session: step.session, name: step.name, type: step.type === 'timed' ? 'timed' : 'learn', faster: step.type === 'slow',
-    ids, i: 0, min: step.min, limit: step.limit, pace: step.pace, ans: {}, spent: {}, used: 0, at: 0, over: false, right: 0 };
+    ids, i: 0, min: step.min, goal: step.goal, limit: step.limit, pace: step.pace, ans: {}, spent: {}, used: 0, at: 0, over: false, right: 0 };
   location.hash = 'practice';
   choose(byId.get(ids[0]));
 }
@@ -109,8 +132,14 @@ function finish(timeUp = false) {
   bank();
   r.over = true; r.at = 0; r.timeUp = timeUp;
   const right = r.ids.filter(id => r.ans[id] === byId.get(id).a);
+  const before = points();
   for (const id of r.ids) record(id, right.includes(id));
   r.right = right.length;
+  const best = bestOf(r.ids.length, r.key), gain = points() - before, short = r.goal - r.right;
+  r.note = [r.right === r.ids.length ? 'Perfect set' : '', short > 0 ? `${short} from the goal of ${r.goal}` : `goal of ${r.goal} met`,
+    best >= 0 && r.right > best ? `new best, up from ${best}` : '', gain ? plural(gain) : '',
+    level() > level(before) ? `level ${level()} reached` : ''].filter(Boolean).join(', ').replace(/^g/, 'G');
+  reveal = true;
   S.done[r.key] = { right: right.length, total: r.ids.length, sec: Math.round(r.used / 1000),
     slow: right.sort((a, c) => (r.spent[c] || 0) - (r.spent[a] || 0)).slice(0, 2) };
   S.cur = null;
@@ -158,7 +187,9 @@ function render() {
   $('strip').hidden = !test || over;
   $('filters').hidden = !!r;
   $('after').hidden = !p || test || !c.tried.length;
-  $('topic').textContent = p && c.done ? TOPICS[p.t] : '';
+  $('topic').textContent = !p || !c.done ? '' : !c.gain ? TOPICS[p.t]
+    : [c.gain.rematch ? 'Rematch won' : TOPICS[p.t], c.gain.pts ? plural(c.gain.pts) : '',
+      c.gain.level ? `level ${c.gain.level} reached` : c.gain.combo > 1 ? `${c.gain.combo} in a row` : ''].filter(Boolean).join(', ');
   $('sub').hidden = !!p || !!r;
   $('note').textContent = pool.length ? ''
     : S.pool === 'missed' ? 'No missed problems match. Choose Not tried yet or widen the topics.'
@@ -224,6 +255,26 @@ function result(r) {
   const missed = r.ids.filter(id => r.ans[id] !== byId.get(id).a);
   $('score').textContent = `${r.right} of ${r.ids.length}`;
   $('scoresub').textContent = `${r.name}, ${r.timeUp ? 'time ran out at' : 'finished in'} ${clock(r.used / 1000)}`;
+  $('goal').textContent = r.note || '';
+  const marks = r.ids.map(id => make('i', missed.includes(id) ? 'miss' : 'right'));
+  $('marks').replaceChildren(...marks);
+  meter($('rmeter'));
+  const play = reveal && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  reveal = false;
+  $('goal').hidden = $('rmeter').hidden = $('rows').hidden = play;
+  if (play) {
+    const cls = marks.map(m => m.className);
+    let i = 0, n = 0;
+    for (const m of marks) m.className = '';
+    $('score').textContent = `0 of ${marks.length}`;
+    (function flip() {
+      if (S.run !== r) return;
+      if (i === marks.length) { $('goal').hidden = $('rmeter').hidden = $('rows').hidden = false; return; }
+      if (cls[i] === 'right') $('score').textContent = `${++n} of ${marks.length}`;
+      marks[i].className = cls[i++];
+      setTimeout(flip, i === marks.length ? 400 : 80);
+    })();
+  }
   $('rows').replaceChildren(...r.ids.map(id => {
     const p = byId.get(id), ok = !missed.includes(id), li = make('li'), a = make('a', 'link', 'AoPS');
     a.href = aops(p); a.target = 'amc8-solution'; a.rel = 'noreferrer'; a.setAttribute('aria-label', `AoPS solutions for ${title(p)}`);
@@ -237,6 +288,10 @@ function result(r) {
 }
 
 function stats() {
+  const records = [['Fast start', 14], ['Hard finish', 11], ['Full test', 25]].map(([name, n]) => [name, bestOf(n) < 0 ? '–' : `${bestOf(n)}/${n}`]);
+  $('records').replaceChildren(...[...records, ['Right in a row', S.best || '–']].map(([name, v]) => {
+    const el = make('p'); el.append(make('strong', '', v), name); return el;
+  }));
   $('scores').replaceChildren(...Object.entries(TOPICS).map(([t, name]) => {
     const done = problems.filter(p => p.t === t && p.id in S.log), ok = done.filter(p => S.log[p.id]).length;
     const el = make('p'); el.append(make('strong', '', done.length ? `${ok}/${done.length}` : '–'), name);
@@ -309,7 +364,11 @@ function answer(l) {
   }
   if (c.done || c.wait || c.tried.includes(l)) return;
   c.tried.push(l);
-  if (c.tried.length === 1) record(p.id, l === p.a);
+  if (c.tried.length === 1) {
+    const before = points(), rematch = S.log[p.id] === 0 && S.missed[p.id] !== session();
+    record(p.id, l === p.a);
+    if (l === p.a) c.gain = { pts: points() - before, combo: S.combo, rematch, level: level() > level(before) ? level() : 0 };
+  }
   if (l === p.a) { c.done = true; c.end = Date.now(); } else c.wait = true;
   save(); render();
 }
@@ -331,12 +390,14 @@ function plan() {
   $('dayname').textContent = day.title;
   $('daypos').textContent = `Session ${day.n} of ${PLAN.length}${length(day) && !finished(day) ? `, about ${length(day)}` : ''}`;
   [$('why').textContent, $('how').textContent] = NOTES[day.title];
+  meter($('meter'));
   let first = true;
   $('steps').replaceChildren(...day.steps.map(s => {
     const li = make('li'), text = make('div'), done = S.done[s.key], n = s.type === 'check' ? 1 : queue(s).length;
     const active = S.run && S.run.key === s.key;
     const waits = s.type === 'slow' && day.steps.some(t => t.type === 'timed' && !S.done[t.key]);
-    text.append(make('strong', '', s.name), make('p', 'soft', waits ? 'Opens after your timed set' : done || n ? s.text : 'Nothing to redo'));
+    const what = s.type === 'redo' && n ? `${n} ${n === 1 ? 'problem' : 'problems'} to win back. Start from a blank page` : s.text;
+    text.append(make('strong', '', s.name), make('p', 'soft', waits ? 'Opens after your timed set' : done || n ? what : s.type === 'redo' ? 'Nothing to win back yet' : 'Nothing to redo'));
     li.append(text);
     if (done) {
       li.className = 'done';
@@ -425,7 +486,7 @@ $('open').onclick = startClock;
 $('aops').onclick = () => { const c = S.cur; if (!c.end) { c.end = Date.now(); save(); tick(); } };
 $('retry').onclick = () => { S.cur.wait = false; save(); render(); $('choices').querySelector('button:not(:disabled)').focus(); };
 $('reset').onclick = () => {
-  if (confirm('Clear your whole practice history and plan progress? This cannot be undone.')) { Object.assign(S, { log: {}, missed: {}, done: {}, cur: null, run: null }); shown = 0; save(); render(); }
+  if (confirm('Clear your whole practice history and plan progress? This cannot be undone.')) { Object.assign(S, { log: {}, missed: {}, done: {}, earned: {}, combo: 0, best: 0, cur: null, run: null }); shown = 0; save(); render(); }
 };
 
 function tab() {

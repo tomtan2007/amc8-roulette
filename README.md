@@ -7,6 +7,7 @@ Spin for a random official AMC 8 problem, race the clock, and check your answer.
 - Filter by topic, problem number and year, or replay the ones you missed
 - Tests from 2020 on are held back by default so they stay fresh for full timed practice
 - A guided study plan of 25 sessions, done at any pace, (`plan.js`) with timed sets, full tests and automatic review of misses
+- Points, levels, streaks, goals and rematches, with no daily streak to keep up
 - History is saved only in your browser
 
 Plain HTML, CSS and JavaScript with no build step. Serve the folder with any static server, such as `python3 -m http.server`.

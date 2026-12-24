@@ -7,7 +7,7 @@
 <meta name="description" content="A guided AMC 8 study plan with timed sets, plus a roulette of official problems.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <header>
@@ -21,6 +21,7 @@
     <dl id="notes"><dt>Why</dt><dd id="why"></dd><dt>Strategy</dt><dd id="how"></dd></dl>
     <ol id="steps"></ol>
     <div id="daydone" class="row" hidden><button id="nextday" class="btn main" type="button">Next session</button><p id="donetext" class="soft" role="status"></p></div>
+    <div id="meter" class="meter"></div>
     <div id="days"></div>
   </section>
 
@@ -30,7 +31,10 @@
     <div id="strip" role="group" aria-label="Problems in this set"></div>
     <div id="result" hidden>
       <p id="score" class="big"></p>
+      <div id="marks" class="marks" aria-hidden="true"></div>
       <p id="scoresub" class="soft"></p>
+      <p id="goal"></p>
+      <div id="rmeter" class="meter"></div>
       <div class="row"><button id="back" class="btn main" type="button">Back to plan</button><button id="again" class="btn" type="button"></button></div>
       <ul id="rows"></ul>
     </div>
@@ -83,6 +87,8 @@
   <section id="tab-stats" aria-label="Stats" hidden>
     <h2>Right on the first try</h2>
     <div id="scores"></div>
+    <h2>Records</h2>
+    <div id="records"></div>
     <h2>Every problem</h2>
     <p class="key"><span><i class="k right"></i>Right first try</span><span><i class="k miss"></i>Missed</span><span><i class="k"></i>Not tried</span></p>
     <div id="grid" role="img"></div>
@@ -90,7 +96,7 @@
   </section>
 </main>
 <script src="data.js?v=3"></script>
-<script src="plan.js?v=3"></script>
-<script src="app.js?v=9"></script>
+<script src="plan.js?v=4"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>
