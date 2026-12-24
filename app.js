@@ -57,10 +57,9 @@ function render() {
   $('spin').className = !p || c.done ? 'btn main' : 'btn';
   if (!pool.length && !spinning) $('filters').open = true;
   $('spin').disabled = spinning || !pool.length;
-  $('note').textContent = pool.length ? `${pool.length.toLocaleString('en-US')} in play`
+  $('note').textContent = pool.length ? ''
     : S.pool === 'missed' ? 'No missed problems match. Choose Not tried yet or widen the topics.'
     : 'Nothing matches. Add a topic, a number range or more tests.';
-  if (S.tests === '1999-2019') $('note').textContent += pool.length ? '. Tests from 2020 on are held back for full timed practice' : '';
   if (!spinning) {
     if (p) $('big').textContent = `${p.y} #${p.n}`; else {
       $('big').textContent = pool.length.toLocaleString('en-US');
