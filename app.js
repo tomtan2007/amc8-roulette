@@ -40,26 +40,29 @@ const elapsed = c => c && c.start ? Math.floor(((c.end || Date.now()) - c.start)
 function tick() {
   const s = elapsed(S.cur);
   $('time').textContent = clock(s);
-  $('work').classList.toggle('late', s >= LIMIT);
-  $('pace').textContent = !S.cur || !S.cur.start ? 'Starts when the problem appears'
-    : S.cur.end ? '' : s >= LIMIT ? 'Past 2:00, guess or skip' : 'Move on at 2:00';
+  const late = s >= LIMIT;
+  $('clock').classList.toggle('late', late);
+  $('pace').textContent = late && !S.cur.end ? 'Guess or skip' : '';
 }
 
 function render() {
-  const pool = eligible(), ids = new Set(pool.map(p => p.id)), c = S.cur, p = c && byId.get(c.id);
+  const pool = eligible(), c = S.cur, p = c && byId.get(c.id);
   for (const [id, el] of cells) {
-    el.className = c && c.id === id ? 'now' : S.log[id] === 1 ? 'right' : S.log[id] === 0 ? 'miss' : ids.has(id) ? 'pool' : '';
+    el.className = S.log[id] === 1 ? 'right' : S.log[id] === 0 ? 'miss' : '';
   }
-  $('work').hidden = $('sheet').hidden = !p || spinning;
+  $('work').hidden = $('sheet').hidden = $('clock').hidden = !p || spinning;
   document.body.classList.toggle('on', !!p && !spinning);
-  $('spin').textContent = !p ? 'Spin' : c.done ? 'Spin again' : 'Skip and spin again';
+  $('sub').hidden = !!p;
+  $('spin').textContent = !p ? 'Spin' : c.done ? 'Spin again' : 'Skip';
+  $('spin').className = !p || c.done ? 'btn main' : 'btn';
+  if (!pool.length && !spinning) $('filters').open = true;
   $('spin').disabled = spinning || !pool.length;
   $('note').textContent = pool.length ? `${pool.length.toLocaleString('en-US')} in play`
     : S.pool === 'missed' ? 'No missed problems match. Choose Not tried yet or widen the topics.'
     : 'Nothing matches. Add a topic, a number range or more tests.';
   if (S.tests === '1999-2019') $('note').textContent += pool.length ? '. Tests from 2020 on are held back for full timed practice' : '';
   if (!spinning) {
-    if (p) show(p); else {
+    if (p) $('big').textContent = `${p.y} #${p.n}`; else {
       $('big').textContent = pool.length.toLocaleString('en-US');
       $('sub').textContent = pool.length === 1 ? 'problem in play' : 'problems in play';
     }
@@ -84,13 +87,8 @@ function render() {
   stats();
 }
 
-function show(p) {
-  $('big').textContent = `${p.y} #${p.n}`;
-  $('sub').textContent = `AMC 8, problem ${p.n}`;
-}
-
 function stats() {
-  $('stats').replaceChildren(...Object.entries(TOPICS).map(([t, name]) => {
+  $('scores').replaceChildren(...Object.entries(TOPICS).map(([t, name]) => {
     const done = problems.filter(p => p.t === t && p.id in S.log), ok = done.filter(p => S.log[p.id]).length;
     const el = document.createElement('p'), big = document.createElement('strong');
     big.textContent = done.length ? `${ok}/${done.length}` : '0';
@@ -113,6 +111,7 @@ async function load() {
   const c = S.cur, p = byId.get(c.id);
   $('paper').replaceChildren();
   $('wait').hidden = false; $('wait').textContent = 'Loading the problem';
+  $('open').className = 'link quiet';
   try {
     const { draw } = await import('./viewer.js');
     const drawn = await draw($('paper'), `${SITE}/images/past-contests/pdf/amc8-${p.y}-exam.pdf`, p.n, p.page, `${p.y} problem ${p.n}`);
@@ -122,6 +121,7 @@ async function load() {
   } catch (e) {
     if (S.cur !== c) return;
     console.error(e);
+    $('open').className = 'link';
     $('wait').textContent = `The problem did not load. Open the exam PDF and go to page ${p.page}`;
   }
 }
@@ -135,11 +135,10 @@ function spin() {
   if (pool.length === 1 || matchMedia('(prefers-reduced-motion: reduce)').matches) return choose(pick);
   spinning = true; S.cur = null; render();
   $('sub').textContent = 'Spinning';
-  let i = 0, lit, was;
+  let i = 0;
   (function hop() {
-    if (lit) lit.className = was;
     if (i === 16) { spinning = false; return choose(pick); }
-    const p = any(); lit = cells.get(p.id); was = lit.className; lit.className = 'now';
+    const p = any();
     $('big').textContent = `${p.y} #${p.n}`;
     setTimeout(hop, 35 + 9 * Math.pow(i++ / 3, 2));
   })();
@@ -186,13 +185,22 @@ for (const [y] of TESTS) {
     el.title = `${y} #${n}`; el.dataset.id = id; cells.set(id, el); grid.append(el);
   }
 }
-if (matchMedia('(hover: hover)').matches) grid.onclick = e => { const id = e.target.dataset.id; if (id && !spinning) choose(byId.get(id)); };
+if (matchMedia('(hover: hover)').matches) grid.onclick = e => { const id = e.target.dataset.id; if (id && !spinning) { choose(byId.get(id)); location.hash = 'practice'; } };
 
 $('spin').onclick = spin;
 $('open').onclick = startClock;
 $('solution').onclick = $('aops').onclick = () => { const c = S.cur; if (!c.end) { c.end = Date.now(); save(); tick(); } };
 $('retry').onclick = () => { S.cur.wait = false; save(); render(); $('choices').querySelector('button:not(:disabled)').focus(); };
 $('reset').onclick = () => { if (confirm('Clear your whole practice history? This cannot be undone.')) { S.log = {}; S.cur = null; save(); render(); } };
+function tab() {
+  const now = location.hash === '#stats' ? 'stats' : 'practice';
+  for (const t of ['practice', 'stats']) $(`tab-${t}`).hidden = t !== now;
+  for (const a of document.querySelectorAll('nav a')) {
+    if (a.hash === `#${now}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  }
+}
+addEventListener('hashchange', tab);
+tab();
 setInterval(() => { if (S.cur && S.cur.start && !S.cur.end) tick(); }, 500);
 render();
 if (S.cur) load();

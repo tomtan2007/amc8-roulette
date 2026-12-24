@@ -7,30 +7,30 @@
 <meta name="description" content="Spin for a random official AMC 8 problem, race the clock, and check your answer.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
+<header>
+  <h1>AMC 8 Roulette</h1>
+  <nav aria-label="Pages"><a href="#practice">Practice</a><a href="#stats">Stats</a></nav>
+</header>
 <main>
-  <section class="play" aria-label="Practice">
-    <h1>AMC 8 Roulette</h1>
-
+  <section id="tab-practice" aria-label="Practice">
     <div class="pick">
       <p id="big" class="big"></p>
-      <p id="sub" class="sub"></p>
+      <p id="clock" class="clock"><span id="pace"></span> <span id="time" role="timer">0:00</span></p>
     </div>
+    <p id="sub" class="soft"></p>
 
-    <div id="sheet" class="sheet" hidden>
+    <div id="sheet" hidden>
       <div id="paper"></div>
       <p id="wait" role="status">Loading the problem</p>
       <a id="open" class="link" target="amc8-problem" rel="noreferrer">Open the exam PDF</a>
     </div>
 
     <div id="work" hidden>
-      <div class="row">
-        <p class="clock"><span id="time" role="timer">0:00</span> <span id="pace"></span></p>
-      </div>
       <fieldset id="choices"><legend>Your answer</legend></fieldset>
-      <p id="msg" class="msg" role="status"></p>
+      <p id="msg" role="status"></p>
       <div class="row" id="after" hidden>
         <button id="retry" class="btn" type="button">Try again</button>
         <a id="solution" class="link" target="amc8-solution" rel="noreferrer">Hints and solution</a>
@@ -40,7 +40,8 @@
 
     <button id="spin" class="btn main" type="button">Spin</button>
 
-    <div class="filters">
+    <details id="filters">
+      <summary>Filters</summary>
       <fieldset id="topics"><legend>Topics</legend></fieldset>
       <fieldset id="bands"><legend>Problem numbers</legend></fieldset>
       <div class="selects">
@@ -59,27 +60,21 @@
             <option value="all">Everything</option>
           </select></label>
       </div>
-      <p id="note" class="note"></p>
-    </div>
+      <p id="note" class="soft"></p>
+    </details>
   </section>
 
-  <section class="map" aria-labelledby="maph">
-    <h2 id="maph">Every problem, 1999 to 2026</h2>
-    <p class="key"><span><i class="k pool"></i>In play</span><span><i class="k right"></i>Right first try</span><span><i class="k miss"></i>Missed</span><span><i class="k now"></i>Current</span></p>
+  <section id="tab-stats" aria-label="Stats" hidden>
+    <h2>Right on the first try</h2>
+    <div id="scores"></div>
+    <h2>Every problem</h2>
+    <p class="key"><span><i class="k right"></i>Right first try</span><span><i class="k miss"></i>Missed</span><span><i class="k"></i>Not tried</span></p>
     <div id="grid" role="img"></div>
-  </section>
-
-  <section class="score" aria-labelledby="scoreh">
-    <h2 id="scoreh">Right on the first try</h2>
-    <div id="stats"></div>
-    <p class="note">Your history is saved only in this browser.</p>
-    <button id="reset" class="link" type="button">Clear history</button>
+    <p class="soft">Saved only in this browser. <button id="reset" class="link" type="button">Clear history</button></p>
   </section>
 </main>
-<footer>
-  <p>Problems belong to the Mathematical Association of America and load from <a href="https://live.poshenloh.com/past-contests/amc8" rel="noreferrer">LIVE by Po-Shen Loh</a>, which hosts them with permission. This is an unofficial study tool. Tests before 1999, when the contest was the easier AJHSME, are left out, and there is no 2021 test here. Topic labels are approximate.</p>
-</footer>
-<script src="data.js"></script>
-<script src="app.js"></script>
+<footer>Problems &copy; MAA, loaded from <a href="https://live.poshenloh.com/past-contests/amc8" rel="noreferrer">LIVE by Po-Shen Loh</a>. Unofficial study tool.</footer>
+<script src="data.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
