@@ -19,10 +19,14 @@
       <p id="sub" class="sub"></p>
     </div>
 
+    <div id="sheet" class="sheet" hidden>
+      <div id="paper"></div>
+      <p id="wait" role="status">Loading the problem</p>
+      <a id="open" class="link" target="amc8-problem" rel="noreferrer">Open the exam PDF</a>
+    </div>
+
     <div id="work" hidden>
       <div class="row">
-        <a id="open" class="btn" target="amc8-problem" rel="noreferrer">Open problem
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
         <p class="clock"><span id="time" role="timer">0:00</span> <span id="pace"></span></p>
       </div>
       <fieldset id="choices"><legend>Your answer</legend></fieldset>
@@ -30,6 +34,7 @@
       <div class="row" id="after" hidden>
         <button id="retry" class="btn" type="button">Try again</button>
         <a id="solution" class="link" target="amc8-solution" rel="noreferrer">Hints and solution</a>
+        <a id="aops" class="link" target="amc8-solution" rel="noreferrer">AoPS solutions</a>
       </div>
     </div>
 
@@ -73,7 +78,7 @@
   </section>
 </main>
 <footer>
-  <p>Problems belong to the Mathematical Association of America and open on <a href="https://live.poshenloh.com/past-contests/amc8" rel="noreferrer">LIVE by Po-Shen Loh</a>, which hosts them with permission. This is an unofficial study tool. Tests before 1999 were called the AJHSME, and there is no 2021 test here. Topic labels are approximate.</p>
+  <p>Problems belong to the Mathematical Association of America and load from <a href="https://live.poshenloh.com/past-contests/amc8" rel="noreferrer">LIVE by Po-Shen Loh</a>, which hosts them with permission. This is an unofficial study tool. Tests before 1999 were called the AJHSME, and there is no 2021 test here. Topic labels are approximate.</p>
 </footer>
 <script src="data.js"></script>
 <script src="app.js"></script>

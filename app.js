@@ -34,7 +34,7 @@ function tick() {
   const s = elapsed(S.cur);
   $('time').textContent = clock(s);
   $('work').classList.toggle('late', s >= LIMIT);
-  $('pace').textContent = !S.cur || !S.cur.start ? 'Starts when you open it'
+  $('pace').textContent = !S.cur || !S.cur.start ? 'Starts when the problem appears'
     : S.cur.end ? '' : s >= LIMIT ? 'Past 2:00, guess or skip' : 'Move on at 2:00';
 }
 
@@ -43,7 +43,8 @@ function render() {
   for (const [id, el] of cells) {
     el.className = c && c.id === id ? 'now' : S.log[id] === 1 ? 'right' : S.log[id] === 0 ? 'miss' : ids.has(id) ? 'pool' : '';
   }
-  $('work').hidden = !p || spinning;
+  $('work').hidden = $('sheet').hidden = !p || spinning;
+  document.body.classList.toggle('on', !!p && !spinning);
   $('spin').textContent = !p ? 'Spin' : c.done ? 'Spin again' : 'Skip and spin again';
   $('spin').disabled = spinning || !pool.length;
   $('note').textContent = pool.length ? `${pool.length.toLocaleString('en-US')} in play`
@@ -59,6 +60,7 @@ function render() {
   if (p) {
     $('open').href = `${SITE}/images/past-contests/pdf/amc8-${p.y}-exam.pdf#page=${p.page}`;
     $('solution').href = `${SITE}/past-contests/amc8/${p.y}/problem/${p.n}`;
+    $('aops').href = `https://artofproblemsolving.com/wiki/index.php/${p.y}_${p.y < 1999 ? 'AJHSME' : 'AMC_8'}_Problems/Problem_${p.n}`;
     for (const b of $('choices').querySelectorAll('button')) {
       const l = b.textContent, hit = c.tried.includes(l);
       b.className = 'btn' + (hit ? (l === p.a ? ' yes' : ' no') : '');
@@ -77,7 +79,7 @@ function render() {
 
 function show(p) {
   $('big').textContent = `${p.y} #${p.n}`;
-  $('sub').textContent = `${p.y < 1999 ? 'AJHSME' : 'AMC 8'}, problem ${p.n}, on page ${p.page} of the exam`;
+  $('sub').textContent = `${p.y < 1999 ? 'AJHSME' : 'AMC 8'}, problem ${p.n}`;
 }
 
 function stats() {
@@ -95,7 +97,26 @@ function stats() {
 
 function choose(p) {
   S.cur = { id: p.id, start: 0, end: 0, tried: [], done: false, wait: false };
-  save(); render();
+  save(); render(); load();
+}
+
+const startClock = () => { const c = S.cur; if (c && !c.start) { c.start = Date.now(); save(); tick(); } };
+
+async function load() {
+  const c = S.cur, p = byId.get(c.id);
+  $('paper').replaceChildren();
+  $('wait').hidden = false; $('wait').textContent = 'Loading the problem';
+  try {
+    const { draw } = await import('./viewer.js');
+    const drawn = await draw($('paper'), `${SITE}/images/past-contests/pdf/amc8-${p.y}-exam.pdf`, p.n, p.page, `${p.y} problem ${p.n}`);
+    if (!drawn || S.cur !== c) return;
+    $('wait').hidden = true;
+    startClock();
+  } catch (e) {
+    if (S.cur !== c) return;
+    console.error(e);
+    $('wait').textContent = `The problem did not load. Open the exam PDF and go to page ${p.page}`;
+  }
 }
 
 function spin() {
@@ -161,9 +182,10 @@ for (const [y] of TESTS) {
 if (matchMedia('(hover: hover)').matches) grid.onclick = e => { const id = e.target.dataset.id; if (id && !spinning) choose(byId.get(id)); };
 
 $('spin').onclick = spin;
-$('open').onclick = () => { const c = S.cur; if (!c.start) { c.start = Date.now(); save(); tick(); } };
-$('solution').onclick = () => { const c = S.cur; if (!c.end) { c.end = Date.now(); save(); tick(); } };
+$('open').onclick = startClock;
+$('solution').onclick = $('aops').onclick = () => { const c = S.cur; if (!c.end) { c.end = Date.now(); save(); tick(); } };
 $('retry').onclick = () => { S.cur.wait = false; save(); render(); $('choices').querySelector('button:not(:disabled)').focus(); };
 $('reset').onclick = () => { if (confirm('Clear your whole practice history? This cannot be undone.')) { S.log = {}; S.cur = null; save(); render(); } };
 setInterval(() => { if (S.cur && S.cur.start && !S.cur.end) tick(); }, 500);
 render();
+if (S.cur) load();

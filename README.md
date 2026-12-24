@@ -7,8 +7,8 @@ Spin for a random official AMC 8 or AJHSME problem, race the clock, and check yo
 - Tests from 2020 on are held back by default so they stay fresh for full timed practice
 - History is saved only in your browser
 
-Plain HTML, CSS and JavaScript with no build step. Open `index.html` to run it.
+Plain HTML, CSS and JavaScript with no build step. Serve the folder with any static server, such as `python3 -m http.server`.
 
-Problem text is not included here. Problems belong to the [Mathematical Association of America](https://maa.org) and open on [LIVE by Po-Shen Loh](https://live.poshenloh.com/past-contests/amc8), which hosts them with permission. This project is not affiliated with either. Topic labels are approximate.
+Problem text is not included here. Problems belong to the [Mathematical Association of America](https://maa.org) and load straight from [LIVE by Po-Shen Loh](https://live.poshenloh.com/past-contests/amc8), which hosts them with permission. This project is not affiliated with either. Topic labels are approximate.
 
-The Hanken Grotesk typeface is licensed under the SIL Open Font License 1.1.
+Problems are drawn with [PDF.js](https://mozilla.github.io/pdf.js/) (Apache License 2.0). The Hanken Grotesk typeface is licensed under the SIL Open Font License 1.1.
