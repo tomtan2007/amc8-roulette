@@ -57,7 +57,7 @@ nav a[aria-current]{color:var(--ink);text-decoration:underline;text-decoration-t
 #choices legend{position:absolute;clip-path:inset(50%)}
 #choices button{height:44px;border-radius:22px;padding:0}
 #choices .no{color:var(--red);border-color:var(--red);opacity:1}
-#choices .yes:disabled{background:var(--pen);border-color:var(--pen);color:var(--on-pen);opacity:1}
+#choices .yes{background:var(--pen);border-color:var(--pen);color:var(--on-pen);opacity:1}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:0 24px;grid-column:1/-1}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:500 16px/24px "Hanken Grotesk",system-ui,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background-color .15s var(--ease),border-color .15s var(--ease),transform .15s var(--ease)}
 .btn:active{transform:scale(.98)}
